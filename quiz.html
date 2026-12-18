@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Your Side Hustle: The 2-Minute Fit Quiz | HustleCost</title><meta name="description" content="Not sure what to start? Answer 10 quick questions about what brings you joy, what bores you and what you already own. We&#x27;ll match you with side hustles that fit."><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="index.html">HUSTLE<span>COST</span></a>
+<nav><a href="index.html">All hustles</a><a href="quiz.html">Find your fit</a><a href="map.html">Map</a><a href="getting-paid.html">Getting paid</a></nav></header><style>
+.q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}
+.q h3{margin:0 0 4px}.q .hint{font-size:13px;color:var(--muted);margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.opt{border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:var(--ink)}
+.opt:hover{border-color:#b9c3d3}.opt.on{border-color:var(--accent);background:#eef6ff}
+.opt b{display:block}.opt small{color:var(--muted)}
+.progress{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.bar{height:8px;background:#e3e5e8;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.res{background:#fff;border:2px solid var(--line);border-radius:16px;padding:18px 20px;margin:12px 0}
+.res.top{border-color:var(--green)}
+.res .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.res .e{font-size:34px}.res h3{margin:0}.res .pct{margin-left:auto;font-weight:800;color:var(--green);font-size:20px}
+.res ul{margin:10px 0}.res .why{font-size:15px}
+#results{display:none}
+.you{background:linear-gradient(135deg,#14213d,#2b4c8c);color:#fff;border-radius:16px;padding:20px}
+.you h2{margin:0 0 6px;color:#fff}
+</style>
+<div class="wrap">
+<div class="eyebrow">🧭 Find your fit</div>
+<h1>What should <i>you</i> start?</h1>
+<p class="lede">There's no wrong answer here. The best side hustle isn't the one that pays the most on paper. It's the one you'll actually enjoy enough to stick with. Answer honestly and we'll show you where to begin.</p>
+<div class="progress"><div class="bar"><i id="bar"></i></div></div>
+<div id="qs"></div>
+<p style="text-align:center"><button class="btn big" id="go">Show my matches →</button></p>
+<p class="note" style="text-align:center" id="need"></p>
+<div id="results"></div>
+</div>
+<script>
+const NAMES={"candle-making": {"name": "Candle Making", "emoji": "🕯️", "start": "≈ $300–$700"}, "dog-walking": {"name": "Dog Walking", "emoji": "🐕", "start": "≈ $150–$400"}, "dropshipping": {"name": "Dropshipping", "emoji": "📦", "start": "≈ $300–$800"}, "etsy-shop": {"name": "Etsy Shop", "emoji": "🧶", "start": "≈ $100–$500"}, "event-rentals": {"name": "Event Rentals", "emoji": "🎪", "start": "≈ $800–$2,000"}, "food-truck": {"name": "Food Truck", "emoji": "🌮", "start": "≈ $3,000–$7,000"}, "handyman": {"name": "Handyman", "emoji": "🔨", "start": "≈ $600–$1,200"}, "home-bakery": {"name": "Home Bakery", "emoji": "🧁", "start": "≈ $300–$800"}, "house-cleaning": {"name": "House Cleaning", "emoji": "🧽", "start": "≈ $400–$900"}, "junk-removal": {"name": "Junk Removal", "emoji": "🚛", "start": "≈ $500–$1,200"}, "lawn-care": {"name": "Lawn Care", "emoji": "🌱", "start": "≈ $900–$1,700"}, "mobile-detailing": {"name": "Mobile Car Detailing", "emoji": "🚗", "start": "≈ $400–$900"}, "mobile-notary": {"name": "Mobile Notary", "emoji": "🖋️", "start": "≈ $150–$600"}, "photography": {"name": "Photography", "emoji": "📷", "start": "≈ $800–$1,800"}, "pressure-washing": {"name": "Pressure Washing", "emoji": "💦", "start": "≈ $600–$1,100"}, "reselling": {"name": "Reselling / Flipping", "emoji": "🏷️", "start": "≈ $150–$350"}, "short-term-rentals": {"name": "Short-Term Rentals", "emoji": "🏡", "start": "≈ $500–$1,500"}, "tutoring": {"name": "Tutoring", "emoji": "📚", "start": "≈ $100–$300"}, "vending-machines": {"name": "Vending Machines", "emoji": "🥤", "start": "≈ $1,500–$3,500"}, "window-cleaning": {"name": "Window Cleaning", "emoji": "🪟", "start": "≈ $500–$1,000"}};
+// o outdoor, p physical, c people, r routine-friendly, v variety, cr creative, d detail/paperwork, a animals, f food, k computer, b min budget (0:<$500 1:$500-2k 2:$2-10k 3:$10k+), eq equipment, wk needs weekday daytime, sc scales to full-time
+const P={
+"pressure-washing":{o:2,p:2,c:1,r:2,v:1,cr:0,d:0,a:0,f:0,k:0,b:1,eq:["truck","pw","tools"],ba:1,sc:2},
+"lawn-care":{o:2,p:2,c:1,r:2,v:0,cr:0,d:0,a:0,f:0,k:0,b:1,eq:["mower","truck","trailer"],sc:2},
+"house-cleaning":{o:0,p:2,c:1,r:2,v:0,cr:0,d:1,a:0,f:0,k:0,b:0,eq:["car"],ba:1,wk:1,sc:2},
+"window-cleaning":{o:2,p:1,c:1,r:2,v:0,cr:0,d:1,a:0,f:0,k:0,b:0,eq:["ladder","car"],ba:1,sc:1},
+"junk-removal":{o:1,p:2,c:1,r:0,v:2,cr:0,d:0,a:0,f:0,k:0,b:2,eq:["truck","trailer"],sc:2},
+"handyman":{o:1,p:2,c:1,r:0,v:2,cr:1,d:1,a:0,f:0,k:0,b:1,eq:["tools","truck","ladder"],fix:1,sc:2},
+"dog-walking":{o:2,p:1,c:1,r:2,v:0,cr:0,d:0,a:2,f:0,k:0,b:0,eq:[],wk:1,sc:1},
+"mobile-detailing":{o:1,p:2,c:1,r:2,v:0,cr:1,d:2,a:0,f:0,k:0,b:1,eq:["car","pw"],ba:1,sc:2},
+"vending-machines":{o:0,p:1,c:1,r:1,v:1,cr:0,d:1,a:0,f:0,k:1,b:2,eq:["truck"],pas:1,sc:1},
+"event-rentals":{o:2,p:2,c:1,r:1,v:1,cr:1,d:1,a:0,f:0,k:0,b:2,eq:["truck","trailer","storage"],sc:2},
+"short-term-rentals":{o:0,p:1,c:2,r:1,v:1,cr:2,d:1,a:0,f:0,k:1,b:2,eq:["room"],pas:1,sc:2},
+"food-truck":{o:1,p:2,c:2,r:1,v:1,cr:2,d:1,a:0,f:2,k:0,b:3,eq:["kitchen","truck"],sc:2},
+"home-bakery":{o:0,p:1,c:1,r:1,v:1,cr:2,d:1,a:0,f:2,k:0,b:0,eq:["kitchen"],sc:1},
+"candle-making":{o:0,p:0,c:0,r:2,v:0,cr:2,d:1,a:0,f:0,k:1,b:0,eq:["kitchen","craft"],sc:1},
+"etsy-shop":{o:0,p:0,c:0,r:1,v:1,cr:2,d:1,a:0,f:0,k:1,b:0,eq:["printer","craft","laptop"],sc:1},
+"dropshipping":{o:0,p:0,c:0,r:1,v:1,cr:1,d:1,a:0,f:0,k:2,b:1,eq:["laptop"],pas:1,sc:1},
+"reselling":{o:1,p:1,c:1,r:1,v:2,cr:0,d:1,a:0,f:0,k:1,b:0,eq:["car","laptop","storage"],hunt:1,sc:1},
+"photography":{o:1,p:1,c:2,r:0,v:2,cr:2,d:1,a:0,f:0,k:1,b:2,eq:["camera","laptop"],sc:2},
+"tutoring":{o:0,p:0,c:2,r:1,v:1,cr:1,d:1,a:0,f:0,k:1,b:0,eq:["laptop"],help:1,sc:1},
+"mobile-notary":{o:0,p:0,c:2,r:2,v:1,cr:0,d:2,a:0,f:0,k:0,b:0,eq:["car","printer"],wk:1,help:1,sc:1}
+};
+const Q=[
+ {id:"where",t:"Where do you feel most like yourself?",o:[["outside","🌤️ Outside","Fresh air, sun on my face",{o:2}],["people","🏠 Indoors, out and about","In homes or businesses, around people",{o:0,c:2}],["home","🛋️ At home, in my own space","My kitchen, desk or workshop",{o:0,c:0,home:1}],["mix","🔀 A little of everything","Different places keep it fresh",{v:2}]]},
+ {id:"body",t:"How do you feel about physical work?",o:[["love","💪 Love it","I want to sweat and see what I did",{p:2}],["some","🙂 Some is fine","Active but not exhausting",{p:1}],["no","🪑 Keep me off my feet","My brain or hands, not my back",{p:0}]]},
+ {id:"social",t:"How much people time do you want?",o:[["lots","🗣️ Lots! People energize me","I like meeting new faces",{c:2}],["few","🤝 A few regulars","Same friendly clients, not crowds",{c:1}],["alone","🎧 Mostly alone","Let me work, then get paid",{c:0}]]},
+ {id:"bored",t:"What keeps you from getting bored?",hint:"Pick the one that sounds most like you.",o:[["master","🎯 Getting really good at one thing","Doing it faster and better every time",{r:2}],["new","🧩 A new problem every day","No two days the same",{v:2}],["make","🎨 Making something from nothing","Creating, designing, decorating",{cr:2}],["ba","✨ A dramatic before & after","Dirty → spotless is my favorite feeling",{ba:2}],["hunt","🔍 The thrill of the hunt","Finding a deal or a hidden gem",{hunt:2}]]},
+ {id:"drain",t:"What drains you fastest?",o:[["still","🥱 Sitting still too long",""," still"],["repeat","🔁 Doing the same thing over and over",""," repeat"],["talk","😬 Small talk with strangers",""," talk"],["mess","🧤 Messy, sweaty, dirty work",""," mess"],["paper","📄 Paperwork and fine details",""," paper"]]},
+ {id:"joy",t:"Which of these honestly brings you joy?",o:[["animals","🐾 Animals",""," a"],["food","🍳 Cooking or baking",""," f"],["pretty","🌸 Making things look beautiful",""," cr"],["help","🙌 Helping people solve a problem",""," help"],["fix","🔧 Fixing and building things",""," fix"],["money","📈 Watching money work while I sleep",""," pas"]]},
+ {id:"budget",t:"How much could you spend to get started?",hint:"Money you could lose without it hurting your bills. Starting small is smart.",o:[["0","Under $500","",0],["1","$500 – $2,000","",1],["2","$2,000 – $10,000","",2],["3","$10,000+","",3]]},
+ {id:"time",t:"When can you work on it?",o:[["eve","🌙 Evenings & weekends","Around a full-time job",0],["wknd","📅 Weekends mostly","",0],["flex","⏰ Flexible weekdays","I have daytime hours",1],["full","🚀 I'm ready to go all in","",1]]},
+ {id:"eq",multi:1,t:"What do you already have?",hint:"Select all that apply. Using what you own is the fastest way to profit.",o:[["truck","🛻 Truck or SUV"],["trailer","🚚 Trailer"],["car","🚗 Reliable car"],["mower","🌱 Lawn mower"],["pw","💦 Pressure washer"],["ladder","🪜 Tall ladder"],["tools","🧰 Good set of tools"],["camera","📷 Real camera"],["laptop","💻 Laptop"],["printer","🖨️ Printer"],["kitchen","🍳 Well-stocked kitchen"],["craft","🧵 Craft supplies / cutter"],["room","🛏️ Spare room or unit"],["storage","📦 Garage or storage space"]]},
+ {id:"goal",t:"What's the dream?",o:[["cash","💵 Some extra cash each month","",0],["grow","🌱 Something that could grow","",1],["replace","🏁 Replace my job one day","",2]]}
+];
+const A={};
+const qs=document.getElementById('qs');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<h3>${i+1}. ${q.t}</h3><div class="hint">${q.hint||(q.multi?'':'')}</div><div class="opts">`+q.o.map(o=>`<button class="opt" data-q="${q.id}" data-v="${o[0]}"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</button>`).join('')+'</div>';qs.appendChild(d)});
+qs.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b)return;const q=Q.find(x=>x.id==b.dataset.q);
+ if(q.multi){A[q.id]=A[q.id]||[];const v=b.dataset.v;b.classList.toggle('on');A[q.id]=b.classList.contains('on')?[...A[q.id],v]:A[q.id].filter(x=>x!=v)}
+ else{b.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');A[q.id]=b.dataset.v;
+  const nx=b.closest('.q').nextElementSibling;if(nx)setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'center'}),150)}
+ const n=Q.filter(q=>!q.multi&&A[q.id]).length;document.getElementById('bar').style.width=(n/(Q.length-1)*100)+'%'});
+const near=(a,t)=>2-Math.abs(a-t);
+function score(s,p){let pts=0,why=[];const opt=id=>Q.find(q=>q.id==id).o.find(o=>o[0]==A[id]);
+ const w=opt('where')[3];
+ if(A.where=='outside'){pts+=near(p.o,2)*3;if(p.o==2)why.push("you get to work outside")}
+ if(A.where=='people'){pts+=near(p.o,0)*2+near(p.c,2)*2;if(p.c==2)why.push("it puts you around people")}
+ if(A.where=='home'){pts+=(p.o==0?4:0)+(p.c==0?2:0);if(p.o==0)why.push("you can do it from your own space")}
+ if(A.where=='mix'){pts+=p.v*2;if(p.v==2)why.push("every job is different")}
+ const bodyT={love:2,some:1,no:0}[A.body];pts+=near(p.p,bodyT)*3;if(A.body=='love'&&p.p==2)why.push("it's real, physical work");if(A.body=='no'&&p.p==0)why.push("it's easy on your body");
+ const socT={lots:2,few:1,alone:0}[A.social];pts+=near(p.c,socT)*3;if(A.social=='alone'&&p.c==0)why.push("you can mostly work solo");
+ const bb={master:['r',2],new:['v',2],make:['cr',2],ba:['ba',2],hunt:['hunt',2]}[A.bored];const bv=p[bb[0]]||0;pts+=bv*3;
+ if(bv>=2)why.push({master:"you can keep getting better at the same craft",new:"no two days are the same",make:"you get to create something",ba:"the before & after is the whole job",hunt:"it's a treasure hunt"}[A.bored]);
+ const dr={still:()=>p.p==0&&p.k>=1?-5:(p.p>=1?2:0),repeat:()=>p.r==2?-5:(p.v==2?2:0),talk:()=>p.c==2?-6:(p.c==0?2:0),mess:()=>p.p==2&&!p.cr?-6:0,paper:()=>p.d==2?-6:0}[A.drain]();pts+=dr;
+ const jk=A.joy,jm={animals:'a',food:'f',pretty:'cr',help:'help',fix:'fix',money:'pas'}[jk];const jv=p[jm]||0;pts+=jv*4;
+ if(jv>=1)why.push({animals:"you spend your day with animals",food:"you get to cook for people",pretty:"you make things look beautiful",help:"you're helping people with something they need",fix:"you fix and build things",money:"it can earn while you're doing other things"}[jk]);
+ const bud=+A.budget;if(p.b>bud){pts-=(p.b-bud)*7}else pts+=2;
+ const tm=A.time;if(p.wk&&(tm=='eve'||tm=='wknd'))pts-=4;
+ const goal=+opt('goal')[3];pts+=near(p.sc,goal)*1.5;
+ const have=(A.eq||[]).filter(x=>p.eq.includes(x));pts+=have.length*3;
+ if(have.length){const L=Object.fromEntries(Q.find(q=>q.id=='eq').o.map(o=>[o[0],o[1].replace(/^\S+\s/,'').toLowerCase()]));why.push("you already own a "+have.map(h=>L[h]).join(" and a "))}
+ return{s,pts,why:[...new Set(why)].slice(0,4),over:p.b>bud}}
+document.getElementById('go').onclick=()=>{
+ const miss=Q.filter(q=>!q.multi&&!A[q.id]).map(q=>Q.indexOf(q)+1);
+ if(miss.length){document.getElementById('need').textContent='Answer question'+(miss.length>1?'s ':' ')+miss.join(', ')+' first.';return}
+ document.getElementById('need').textContent='';
+ const R=Object.entries(P).filter(([s])=>NAMES[s]).map(([s,p])=>score(s,p)).sort((a,b)=>b.pts-a.pts);
+ const max=R[0].pts,min=R[R.length-1].pts;
+ const pct=x=>Math.round(55+40*(x-min)/((max-min)||1));
+ const vibe={outside:"You recharge outdoors",people:"You light up around people",home:"You do your best work in your own space",mix:"You need variety to stay sharp"}[A.where]+", and "+{master:"you love getting really good at something",new:"you need a fresh challenge every day",make:"you're happiest when you're creating",ba:"you love seeing a transformation",hunt:"you love the hunt"}[A.bored]+".";
+ const top=R.slice(0,3),alt=R.slice(3,6);
+ const card=(r,i)=>{const n=NAMES[r.s];return `<div class="res${i==0?' top':''}"><div class="hd"><div class="e">${n.emoji}</div><h3>${i==0?'⭐ ':''}${n.name}</h3><div class="pct">${pct(r.pts)}% fit</div></div>
+ <div class="why">${r.why.length?'Why it fits: '+r.why.join(', ')+'.':''}</div>
+ <ul><li>Start at the <b>Bare Minimum</b> level: ${n.start}.${r.over?' <i>That\'s above the budget you picked, so save up first or start with a smaller version.</i>':''}</li></ul>
+ <a class="btn" href="${r.s}.html">See the full plan →</a></div>`};
+ const res=document.getElementById('results');res.style.display='block';
+ res.innerHTML=`<div class="you"><h2>Here's what we learned about you</h2><p style="margin:0">${vibe} That matters more than any income chart, because the hustle you enjoy is the one you'll stick with long enough to succeed.</p></div>
+ <h2>Your top matches</h2>${top.map(card).join('')}
+ <h3>Also worth a look</h3><div class="cards">${alt.map(r=>{const n=NAMES[r.s];return `<a class="hcard" href="${r.s}.html"><div class="e">${n.emoji}</div><b>${n.name}</b><small>${pct(r.pts)}% fit</small></a>`}).join('')}</div>
+ <div class="box"><h3>🌱 Before you spend a dollar</h3><ol><li>Try it for free first: help a friend or neighbor for a weekend and see how it actually feels.</li><li>Start at the smallest level. Let your first customers pay for your upgrades.</li><li>Check your state and city rules on the hustle's page ("Know before you start").</li><li>Read <a href="getting-paid.html">Getting paid 101</a> before you take your first payment.</li></ol></div>
+ <p style="text-align:center"><button class="btn ghost" onclick="location.reload()">Retake the quiz</button></p>`;
+ res.scrollIntoView({behavior:'smooth'})};
+</script>
+<footer>HustleCost · Honest gear guides for people starting something of their own.<br>
+Some links are affiliate links (#ad). As an Amazon Associate we earn from qualifying purchases. That never changes what we recommend.<br>
+Nothing here is legal, tax or financial advice. Rules vary by state and city, so always check locally.</footer></body></html>
